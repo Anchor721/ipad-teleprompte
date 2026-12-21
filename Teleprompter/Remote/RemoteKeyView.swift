@@ -59,19 +59,22 @@ final class RemoteKeyViewController: UIViewController {
             command(input: UIKeyCommand.inputEnd, action: #selector(jumpToEnd)),
             command(input: UIKeyCommand.inputEscape, action: #selector(exitPrompter)),
 
-            // iCade 模式按键（MOCUTE-052F 等小遥控器连 iPad 时默认就是 iCade 键盘）。
-            // 摇杆：w=上、x=下、a=左、d=右
+            // iCade 模式按键（MOCUTE-052F 在 GAME 档以 iCade 键盘配对）。
+            // 摇杆：w=上（加速）、x=下（减速）、a=左（往后翻页）、d=右（往前翻页）
             command(input: "w", action: #selector(speedUp)),
             command(input: "x", action: #selector(speedDown)),
-            command(input: "a", action: #selector(seekBackward)),
-            command(input: "d", action: #selector(seekForward)),
+            command(input: "a", action: #selector(pageBackward)),
+            command(input: "d", action: #selector(pageForward)),
             // 按钮：A=y、B=h、C=u、X=j、Y=i、Z=k、L=o、R=l
-            command(input: "y", action: #selector(togglePlay)),
+            // 按要求：Y 快进（加速）、A 快退（减速）、X 向前翻页、B 向后翻页
+            command(input: "i", action: #selector(speedUp)),
+            command(input: "y", action: #selector(speedDown)),
+            command(input: "j", action: #selector(pageForward)),
+            command(input: "h", action: #selector(pageBackward)),
+            // START / Menu / Select（C=u、Z=k）播放 / 暂停
             command(input: "u", action: #selector(togglePlay)),
-            command(input: "h", action: #selector(toggleControlsCommand)),
-            command(input: "i", action: #selector(toggleControlsCommand)),
-            command(input: "k", action: #selector(toggleControlsCommand)),
-            command(input: "j", action: #selector(restart)),
+            command(input: "k", action: #selector(togglePlay)),
+            // L / R（o、l）翻页
             command(input: "o", action: #selector(pageBackward)),
             command(input: "l", action: #selector(pageForward)),
         ]
@@ -93,6 +96,5 @@ final class RemoteKeyViewController: UIViewController {
     @objc private func pageForward() { onCommand?(.pageForward) }
     @objc private func restart() { onCommand?(.restart) }
     @objc private func jumpToEnd() { onCommand?(.jumpToEnd) }
-    @objc private func toggleControlsCommand() { onCommand?(.toggleControls) }
     @objc private func exitPrompter() { onCommand?(.exit) }
 }
