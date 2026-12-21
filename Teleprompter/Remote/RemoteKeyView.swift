@@ -55,10 +55,25 @@ final class RemoteKeyViewController: UIViewController {
             command(input: UIKeyCommand.inputRightArrow, action: #selector(seekForward)),
             command(input: UIKeyCommand.inputPageUp, action: #selector(pageBackward)),
             command(input: UIKeyCommand.inputPageDown, action: #selector(pageForward)),
-            command(input: "r", action: #selector(restart)),
             command(input: UIKeyCommand.inputHome, action: #selector(restart)),
             command(input: UIKeyCommand.inputEnd, action: #selector(jumpToEnd)),
             command(input: UIKeyCommand.inputEscape, action: #selector(exitPrompter)),
+
+            // iCade 模式按键（MOCUTE-052F 等小遥控器连 iPad 时默认就是 iCade 键盘）。
+            // 摇杆：w=上、x=下、a=左、d=右
+            command(input: "w", action: #selector(speedUp)),
+            command(input: "x", action: #selector(speedDown)),
+            command(input: "a", action: #selector(seekBackward)),
+            command(input: "d", action: #selector(seekForward)),
+            // 按钮：A=y、B=h、C=u、X=j、Y=i、Z=k、L=o、R=l
+            command(input: "y", action: #selector(togglePlay)),
+            command(input: "u", action: #selector(togglePlay)),
+            command(input: "h", action: #selector(toggleControlsCommand)),
+            command(input: "i", action: #selector(toggleControlsCommand)),
+            command(input: "k", action: #selector(toggleControlsCommand)),
+            command(input: "j", action: #selector(restart)),
+            command(input: "o", action: #selector(pageBackward)),
+            command(input: "l", action: #selector(pageForward)),
         ]
     }
 
@@ -78,5 +93,6 @@ final class RemoteKeyViewController: UIViewController {
     @objc private func pageForward() { onCommand?(.pageForward) }
     @objc private func restart() { onCommand?(.restart) }
     @objc private func jumpToEnd() { onCommand?(.jumpToEnd) }
+    @objc private func toggleControlsCommand() { onCommand?(.toggleControls) }
     @objc private func exitPrompter() { onCommand?(.exit) }
 }
