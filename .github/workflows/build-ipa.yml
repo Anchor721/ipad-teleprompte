@@ -1,1 +1,66 @@
 
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Locate Xcode project
+        run: |
+          set -euo pipefail
+          if [ -f Teleprompter.xcodeproj/project.pbxproj ]; then
+            ROOT="$PWD"
+          elif [ -f Teleprompter/Teleprompter.xcodeproj/project.pbxproj ]; then
+            ROOT="$PWD/Teleprompter"
+          else
+            echo "::error::Teleprompter.xcodeproj not found"
+            find . -maxdepth 4 -name project.pbxproj
+            exit 1
+          fi
+          echo "PROJECT_ROOT=$ROOT" >> "$GITHUB_ENV"
+          echo "Project root: $ROOT"
+
+      - name: Show Xcode version
+        run: |
+          xcodebuild -version
+          xcode-select -p
+
+      - name: Build device app and package unsigned IPA
+        run: bash "$PROJECT_ROOT/Scripts/build_ipa.sh"
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: Teleprompter-unsigned-ipa
+          path: ${{ env.PROJECT_ROOT }}/build/Teleprompter-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Attach IPA to GitHub Release (tag builds only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IPA="$PROJECT_ROOT/build/Teleprompter-unsigned.ipa"
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$IPA" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$IPA" \
+              --title "Teleprompter $GITHUB_REF_NAME (unsigned IPA)" \
+              --notes "Unsigned IPA for iPad/iPhone. Sign it with your own Apple ID before installing."
+          fi
