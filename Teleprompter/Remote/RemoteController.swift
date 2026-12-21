@@ -2,7 +2,7 @@ import Combine
 import Foundation
 import GameController
 
-/// 监听蓝牙游戏手柄（MFi、Xbox、PlayStation、通用 HID 手柄），
+/// 监听蓝牙游戏手柄（MFi、Xbox、PlayStation 等），
 /// 把按键转换成提词器操作。
 final class RemoteController: ObservableObject {
     let commands = PassthroughSubject<RemoteCommand, Never>()
@@ -48,32 +48,37 @@ final class RemoteController: ObservableObject {
     }
 
     private func bind(extended pad: GCExtendedGamepad) {
-        bindButton(pad.buttonA, to: .togglePlay)
-        bindButton(pad.buttonB, to: .toggleControls)
-        bindButton(pad.buttonX, to: .restart)
-        bindButton(pad.buttonY, to: .toggleControls)
-        bindButton(pad.leftShoulder, to: .pageBackward)
-        bindButton(pad.rightShoulder, to: .pageForward)
+        // MOCUTE-052F 的苹果 MFi 模式（X + 电源开机）：按要求映射
+        // Y 快进（加速）、A 快退（减速）、X 向前翻页、B 向后翻页
+        bindButton(pad.buttonY, to: .speedUp)
+        bindButton(pad.buttonA, to: .speedDown)
+        bindButton(pad.buttonX, to: .pageForward)
+        bindButton(pad.buttonB, to: .pageBackward)
+        bindButton(pad.leftShoulder, to: .togglePlay)
+        bindButton(pad.rightShoulder, to: .toggleControls)
+        bindButton(pad.buttonMenu, to: .togglePlay)
+        bindButton(pad.buttonOptions, to: .toggleControls)
         bindButton(pad.dpad.up, to: .speedUp)
         bindButton(pad.dpad.down, to: .speedDown)
-        bindButton(pad.dpad.left, to: .seekBackward)
-        bindButton(pad.dpad.right, to: .seekForward)
+        bindButton(pad.dpad.left, to: .pageBackward)
+        bindButton(pad.dpad.right, to: .pageForward)
         pad.leftThumbstick.valueChangedHandler = { [weak self] _, x, y in
             self?.handleThumbstick(x: x, y: y)
         }
     }
 
     private func bind(gamepad pad: GCGamepad) {
-        bindButton(pad.buttonA, to: .togglePlay)
-        bindButton(pad.buttonB, to: .toggleControls)
-        bindButton(pad.buttonX, to: .restart)
-        bindButton(pad.buttonY, to: .toggleControls)
-        bindButton(pad.leftShoulder, to: .pageBackward)
-        bindButton(pad.rightShoulder, to: .pageForward)
+        // 与上面的 MFi 键位保持一致
+        bindButton(pad.buttonY, to: .speedUp)
+        bindButton(pad.buttonA, to: .speedDown)
+        bindButton(pad.buttonX, to: .pageForward)
+        bindButton(pad.buttonB, to: .pageBackward)
+        bindButton(pad.leftShoulder, to: .togglePlay)
+        bindButton(pad.rightShoulder, to: .toggleControls)
         bindButton(pad.dpad.up, to: .speedUp)
         bindButton(pad.dpad.down, to: .speedDown)
-        bindButton(pad.dpad.left, to: .seekBackward)
-        bindButton(pad.dpad.right, to: .seekForward)
+        bindButton(pad.dpad.left, to: .pageBackward)
+        bindButton(pad.dpad.right, to: .pageForward)
     }
 
     private func bind(micro pad: GCMicroGamepad) {
@@ -81,8 +86,8 @@ final class RemoteController: ObservableObject {
         bindButton(pad.buttonX, to: .restart)
         bindButton(pad.dpad.up, to: .speedUp)
         bindButton(pad.dpad.down, to: .speedDown)
-        bindButton(pad.dpad.left, to: .seekBackward)
-        bindButton(pad.dpad.right, to: .seekForward)
+        bindButton(pad.dpad.left, to: .pageBackward)
+        bindButton(pad.dpad.right, to: .pageForward)
     }
 
     private func bindButton(_ button: GCControllerButtonInput, to command: RemoteCommand) {
@@ -92,7 +97,7 @@ final class RemoteController: ObservableObject {
         }
     }
 
-    /// 摇杆当作方向键使用：上下调速，左右前后跳一行，按住时约每 0.2 秒重复一次。
+    /// 摇杆当作方向键使用：上下调速，左右前后翻页，按住时约每 0.2 秒重复一次。
     private func handleThumbstick(x: Float, y: Float) {
         let direction: Int
         if abs(x) > abs(y) {
@@ -120,8 +125,8 @@ final class RemoteController: ObservableObject {
         switch direction {
         case 1: command = .speedUp
         case 2: command = .speedDown
-        case 3: command = .seekBackward
-        default: command = .seekForward
+        case 3: command = .pageBackward
+        default: command = .pageForward
         }
         commands.send(command)
     }
