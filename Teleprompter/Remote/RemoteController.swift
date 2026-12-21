@@ -57,7 +57,9 @@ final class RemoteController: ObservableObject {
         bindButton(pad.leftShoulder, to: .togglePlay)
         bindButton(pad.rightShoulder, to: .toggleControls)
         bindButton(pad.buttonMenu, to: .togglePlay)
-        bindButton(pad.buttonOptions, to: .toggleControls)
+    if let options = pad.buttonOptions {
+            bindButton(options, to: .toggleControls)
+        }
         bindButton(pad.dpad.up, to: .speedUp)
         bindButton(pad.dpad.down, to: .speedDown)
         bindButton(pad.dpad.left, to: .pageBackward)
@@ -65,7 +67,6 @@ final class RemoteController: ObservableObject {
         pad.leftThumbstick.valueChangedHandler = { [weak self] _, x, y in
             self?.handleThumbstick(x: x, y: y)
         }
-    }
 
     private func bind(gamepad pad: GCGamepad) {
         // 与上面的 MFi 键位保持一致
